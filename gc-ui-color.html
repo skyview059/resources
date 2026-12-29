@@ -399,7 +399,20 @@ $('lay').onchange=()=>{screen='home';paint()};$('boxes').onchange=()=>{screen='d
 $('undo').onclick=()=>{if(undo.length){load(undo.pop());last=0;paint()}};
 $('reset').onclick=()=>{last=0;keep();last=0;load(JSON.stringify(AGREED));paint()};
 $('hide').onclick=()=>{const h=$('bar').classList.toggle('shut');$('hide').textContent=h?'Show settings':'Hide settings';$('hide').setAttribute('aria-expanded',!h)};
-$('copy').onclick=async()=>{const t='/* Genius Class colors. Dashboard number boxes: '+$('boxes').selectedOptions[0].text+'. App switch layout: '+$('lay').selectedOptions[0].text+'. */\n:root {\n  --theme-accent: '+main+'; /* Main color */\n'+PARTS.map(([k,n,,css])=>`  ${css}: ${cur[k]}; /* ${n} */`).join('\n')+'\n}';$('out').value=t;$('out').hidden=false;let ok=true;
+/* Helper shades for css/theme-colors.css in the Genius Class project: same names and order as section 1 of that file. */
+const b8=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>'#'+b8(a).map((x,i)=>Math.round(x+(b8(b)[i]-x)*t).toString(16).padStart(2,'0')).join('');
+function extra(){const a=AGREED.cur,keep=(ks,agreed,made)=>ks.every(k=>k==='main'?main===AGREED.main:cur[k]===a[k])?agreed:made();
+return[['--theme-primary-light',keep(['bmain','main'],'#b3289d',()=>mix(cur.bmain,main,.3)),'lighter Main button: top bar hover, gradients'],
+['--theme-primary-deep',keep(['bsec'],'#4a0b43',()=>mix(cur.bsec,'#000000',.32)),'darkest: hover on dark buttons, active menu text'],
+['--theme-tint-soft',keep(['side'],'#fff7fd',()=>mix(cur.side,'#ffffff',.5)),'form fields, pop-up body'],
+['--theme-border',keep(['chead'],'#f3d3ee',()=>mix(cur.chead,'#ffffff',.15)),'cards, sidebar edge, dividers'],
+['--theme-border-strong',keep(['bmain'],'#dba6d2',()=>mix(cur.bmain,'#ffffff',.6)),'frames that must stand out'],
+['--theme-text',keep(['bsec'],'#2a0a26',()=>mix(cur.bsec,'#000000',.6)),'body text'],
+['--theme-accent-rgb',b8(main).join(', '),'Main color as red, green, blue'],
+['--theme-primary-rgb',b8(cur.bmain).join(', '),'Main button as red, green, blue'],
+['--theme-primary-dark-rgb',b8(cur.bsec).join(', '),'Second button as red, green, blue']]}
+$('copy').onclick=async()=>{const t='/* Genius Class colors. Dashboard number boxes: '+$('boxes').selectedOptions[0].text+'. App switch layout: '+$('lay').selectedOptions[0].text+'. */\n:root {\n  --theme-accent: '+main+'; /* Main color */\n'+PARTS.map(([k,n,,css])=>`  ${css}: ${cur[k]}; /* ${n} */`).join('\n')+'\n  /* Helper shades: the tester page works these out from the colours above */\n'+extra().map(([css,v,n])=>`  ${css}: ${v}; /* ${n} */`).join('\n')+'\n}';$('out').value=t;$('out').hidden=false;let ok=true;
 try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
 $('msg').textContent=ok?'Copied. You can paste it in an email or message.':'Your browser blocked the copy. Select the text in the box below and copy it.';setTimeout(()=>$('msg').textContent='',12000)};
 document.querySelectorAll('[data-logo]').forEach(i=>i.src=LOGOS[i.dataset.logo]);
